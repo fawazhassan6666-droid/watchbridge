@@ -76,6 +76,22 @@ a{color:#35d6e8}
 </div>
 
 <div class="panel">
+  
+<div class="panel">
+  <h2>Creator Management</h2>
+  <p class="small">Add and manage creators on WatchBridge.</p>
+
+  <input id="creatorName" placeholder="Creator name">
+  <textarea id="creatorBio" placeholder="Creator biography"></textarea>
+  <input id="creatorChannel" placeholder="YouTube channel URL">
+
+  <button id="addCreatorButton">Add Creator</button>
+  <button id="refreshCreators" class="secondary">Refresh Creators</button>
+
+  <p id="creatorMessage" class="small"></p>
+  <div id="creatorsList"></div>
+</div>
+
 <h2>Manage Videos</h2>
 <button id="refreshVideos" class="secondary">Refresh Videos</button>
 <div id="videosList" class="small">Loading videos...</div>
@@ -402,7 +418,141 @@ async function rejectSubmission(video){
 $("refreshVideos").onclick=loadVideos;
 $("refreshSubmissions").onclick=loadSubmissions;
 
+async function loadCreators(){
+  const list = document.getElementById("creatorsList");
+  const message = document.getElementById("creatorMessage");
+
+  message.textContent = "Loading creators...";
+  list.innerHTML = "";
+
+  const {data,error} = await db
+    .from("creators")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "No creators added yet.";
+    return;
+  }
+
+  message.textContent = data.length + " creator(s) found.";
+
+  data.forEach(creator=>{
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const name = document.createElement("strong");
+    name.textContent = creator.name;
+
+    const bio = document.createElement("p");
+    bio.textContent = creator.bio || "No biography.";
+
+    const channel = document.createElement("p");
+    channel.className = "small";
+    channel.textContent = creator.channel_url || "No channel link.";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = ()=>editCreator(creator);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.className = "danger";
+    remove.onclick = ()=>deleteCreator(creator);
+
+    item.append(name,bio,channel,edit,remove);
+    list.appendChild(item);
+  });
+}
+
+async function addCreator(){
+  const name = document.getElementById("creatorName").value.trim();
+  const bio = document.getElementById("creatorBio").value.trim();
+  const channel_url = document.getElementById("creatorChannel").value.trim();
+  const message = document.getElementById("creatorMessage");
+
+  if(!name){
+    message.textContent = "Enter a creator name.";
+    return;
+  }
+
+  const {data:auth} = await db.auth.getUser();
+
+  if(!auth.user || auth.user.id !== OWNER_ID){
+    message.textContent = "Owner login required.";
+    return;
+  }
+
+  message.textContent = "Saving creator...";
+
+  const {error} = await db.from("creators").insert([{
+    name,bio,channel_url
+  }]);
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Creator added successfully.";
+
+  document.getElementById("creatorName").value = "";
+  document.getElementById("creatorBio").value = "";
+  document.getElementById("creatorChannel").value = "";
+
+  await loadCreators();
+}
+
+async function editCreator(creator){
+  const name = prompt("Creator name:",creator.name);
+  if(name === null) return;
+
+  const bio = prompt("Creator biography:",creator.bio || "");
+  if(bio === null) return;
+
+  const channel_url = prompt("YouTube channel URL:",creator.channel_url || "");
+  if(channel_url === null) return;
+
+  const {error} = await db.from("creators")
+    .update({name:name.trim(),bio,channel_url:channel_url.trim()})
+    .eq("id",creator.id);
+
+  if(error){
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Creator updated.");
+  await loadCreators();
+}
+
+async function deleteCreator(creator){
+  if(!confirm("Delete creator " + creator.name + "?")) return;
+
+  const {error} = await db.from("creators")
+    .delete()
+    .eq("id",creator.id);
+
+  if(error){
+    alert("Delete failed: " + error.message);
+    return;
+  }
+
+  await loadCreators();
+}
+
+document.getElementById("addCreatorButton")
+  .addEventListener("click",addCreator);
+
+document.getElementById("refreshCreators")
+  .addEventListener("click",loadCreators);
+
 checkOwner();
 </script>
 </body>
-</html>
+                           </html>
