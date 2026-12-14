@@ -6,632 +6,403 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1020">
 <title>WatchBridge | Owner Dashboard</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #0b1020;
-  color: white;
-  padding: 20px;
-  line-height: 1.6;
-}
-
-.container {
-  max-width: 850px;
-  margin: auto;
-}
-
-header {
-  background: #111c34;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 25px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.logo {
-  color: #35c6ff;
-  font-size: 24px;
-  font-weight: bold;
-}
-
-h2 {
-  margin-bottom: 15px;
-}
-
-.panel {
-  background: #111c34;
-  border: 1px solid #263b59;
-  border-radius: 12px;
-  padding: 22px;
-  margin-bottom: 22px;
-}
-
-input, textarea, select {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0 15px;
-  border-radius: 7px;
-  border: 1px solid #344b69;
-  background: #0b1020;
-  color: white;
-  font-size: 15px;
-}
-
-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
-label {
-  font-size: 14px;
-  color: #c5d2e5;
-}
-
-button {
-  padding: 12px 18px;
-  border: none;
-  border-radius: 7px;
-  background: #35c6ff;
-  color: #071323;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 4px;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.logout {
-  background: #e05252;
-  color: white;
-}
-
-.delete {
-  background: #d74747;
-  color: white;
-}
-
-.secondary {
-  background: #263b59;
-  color: white;
-}
-
-.video-item {
-  border: 1px solid #344b69;
-  background: #0b1020;
-  border-radius: 9px;
-  padding: 15px;
-  margin-top: 13px;
-}
-
-.video-item h3 {
-  color: #35c6ff;
-  margin-bottom: 5px;
-}
-
-.muted {
-  color: #b9c7d9;
-  font-size: 13px;
-}
-
-.message {
-  margin: 12px 0;
-  color: #35c6ff;
-  overflow-wrap: anywhere;
-}
-
-.hidden {
-  display: none !important;
-}
-
-footer {
-  text-align: center;
-  color: #8fa2bc;
-  font-size: 13px;
-  padding: 20px;
-}
-
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#0b1020;color:#eef4ff;font-family:Arial,sans-serif}
+.container{max-width:850px;margin:auto}
+h1,h2{color:#35d6e8}
+h2{font-size:20px}
+.panel{display:block;background:#141e33;padding:20px;margin:18px 0;border-radius:12px;border:1px solid #263954}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border-radius:7px;border:1px solid #344761;background:#0b1020;color:white}
+textarea{min-height:85px}
+button{padding:11px 16px;margin:5px 4px 5px 0;border:0;border-radius:7px;background:#20bfd3;color:#06121d;font-weight:bold}
+button.danger{background:#e05252;color:white}
+button.secondary{background:#64748b;color:white}
+.item{background:#0b1020;padding:14px;margin:12px 0;border-radius:8px;border:1px solid #263954;overflow-wrap:anywhere}
+.small{color:#aabbd2;font-size:13px}
+.hidden{display:none!important}
+a{color:#35d6e8}
+#approvalPanel{border:2px solid #20bfd3;background:#172640}
+.message{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 
 <body>
-
 <div class="container">
+<h1>WatchBridge Owner Dashboard</h1>
+<p class="small">Private owner controls. Review submissions before publishing.</p>
 
-<header>
-  <div class="logo">WatchBridge Owner</div>
-  <a href="index.html" style="color:#35c6ff;text-decoration:none;">
-    Public Website
-  </a>
-</header>
+<div id="loginPanel" class="panel">
+<h2>Owner Login</h2>
+<input id="email" type="email" placeholder="Owner email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginButton">Login</button>
+<p id="loginMessage" class="small message"></p>
+</div>
 
-<section class="panel" id="loginPanel">
-  <h2>Owner Login</h2>
+<div id="dashboard" class="hidden">
 
-  <p class="muted">
-    Sign in with your registered WatchBridge owner account.
-  </p>
+<div class="panel">
+<h2>Dashboard</h2>
+<p>You are logged in as the WatchBridge owner.</p>
+<button id="logoutButton" class="secondary">Logout</button>
+</div>
 
-  <form id="loginForm">
-    <label for="email">Owner Email</label>
-    <input
-      type="email"
-      id="email"
-      autocomplete="username"
-      required
-      placeholder="Enter your owner email"
-    >
+<div class="panel">
+<h2>Add a New Video</h2>
+<input id="title" placeholder="Video title">
+<textarea id="description" placeholder="Video description"></textarea>
+<input id="creator" placeholder="Creator name">
+<select id="category">
+<option>Motivation</option>
+<option>Education</option>
+<option>Entertainment</option>
+<option>Gaming</option>
+<option>Other</option>
+</select>
+<input id="youtubeLink" placeholder="YouTube link or video ID">
+<button id="addVideoButton">Add Video</button>
+<p id="addMessage" class="small message"></p>
+</div>
 
-    <label for="password">Password</label>
-    <input
-      type="password"
-      id="password"
-      autocomplete="current-password"
-      required
-      placeholder="Enter your password"
-    >
+<div id="approvalPanel" class="panel">
+<h2>Review Creator Submissions</h2>
+<p class="small">Submitted videos appear here. Approve to publish or reject to decline.</p>
+<button id="refreshSubmissions" class="secondary">Refresh Submissions</button>
+<p id="submissionMessage" class="small message">Waiting to load submissions...</p>
+<div id="submissionsList"></div>
+</div>
 
-    <button type="submit" id="loginButton">Log In</button>
-  </form>
+<div class="panel">
+<h2>Manage Videos</h2>
+<button id="refreshVideos" class="secondary">Refresh Videos</button>
+<div id="videosList" class="small">Loading videos...</div>
+</div>
 
-  <p class="message" id="loginMessage" role="status"></p>
-</section>
-
-<section id="dashboard" class="hidden">
-
-  <div class="panel">
-    <h2>Owner Dashboard</h2>
-    <p class="muted">
-      You are signed in to your owner account.
-    </p>
-
-    <button class="logout" id="logoutButton">Log Out</button>
-  </div>
-
-  <div class="panel">
-    <h2>Add a New Video</h2>
-
-    <form id="videoForm">
-
-      <label for="videoTitle">Video Title</label>
-      <input
-        id="videoTitle"
-        type="text"
-        maxlength="200"
-        required
-        placeholder="Enter video title"
-      >
-
-      <label for="videoDescription">Video Description</label>
-      <textarea
-        id="videoDescription"
-        maxlength="2000"
-        placeholder="Describe the video"
-      ></textarea>
-
-      <label for="videoCreator">Creator Name</label>
-      <input
-        id="videoCreator"
-        type="text"
-        maxlength="100"
-        required
-        value="Rise Journal"
-      >
-
-      <label for="videoCategory">Category</label>
-      <select id="videoCategory" required>
-        <option value="Motivation">Motivation</option>
-        <option value="Education">Education</option>
-        <option value="Entertainment">Entertainment</option>
-        <option value="Gaming">Gaming</option>
-        <option value="Other">Other</option>
-      </select>
-
-      <label for="youtubeLink">YouTube Video Link or ID</label>
-      <input
-        id="youtubeLink"
-        type="text"
-        required
-        placeholder="Paste YouTube link or video ID"
-      >
-
-      <button type="submit" id="addButton">Add Video</button>
-    </form>
-
-    <p class="message" id="addMessage" role="status"></p>
-  </div>
-
-  <div class="panel">
-    <h2>Manage Videos</h2>
-    <p class="muted">
-      Edit or delete videos in your WatchBridge database.
-    </p>
-
-    <div id="videoList">
-      Loading videos...
-    </div>
-
-    <p class="message" id="manageMessage" role="status"></p>
-  </div>
-
-</section>
-
-<footer>
-  WatchBridge Owner Administration
-</footer>
-
+</div>
 </div>
 
 <script>
-const SUPABASE_URL =
-  "https://zcbjrbjebajgwtesbglq.supabase.co";
+const SUPABASE_URL = "https://zcbjrbjebajgwtesbglq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4PJX19QO5ASARZzSZqK4-g_Sftr1zjK";
+const OWNER_ID = "6c3aae92-1df8-41d8-84d1-a3ae5d1e6c0e";
 
-const SUPABASE_KEY =
-  "sb_publishable_4PJX19QO5ASARZzSZqK4-g_Sftr1zjK";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const OWNER_ID =
-  "6c3aae92-1df8-41d8-84d1-a3ae5d1e6c0e";
+const $ = id => document.getElementById(id);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const loginPanel = document.getElementById("loginPanel");
-const dashboard = document.getElementById("dashboard");
-
-function showMessage(id, message) {
-  document.getElementById(id).textContent = message;
+function showDashboard(){
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("approvalPanel").style.display = "block";
 }
 
-function getYouTubeId(value) {
-  const text = String(value || "").trim();
-
-  if (/^[a-zA-Z0-9_-]{11}$/.test(text)) {
-    return text;
-  }
-
-  try {
-    const url = new URL(text);
-
-    if (url.hostname === "youtu.be") {
-      const id = url.pathname.slice(1);
-      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
-    }
-
-    if (
-      url.hostname === "youtube.com" ||
-      url.hostname === "www.youtube.com" ||
-      url.hostname === "m.youtube.com"
-    ) {
-      if (url.pathname === "/watch") {
-        const id = url.searchParams.get("v") || "";
-        return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
-      }
-
-      const match = url.pathname.match(
-        /^\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})/
-      );
-
-      return match ? match[1] : "";
-    }
-  } catch (error) {
-    return "";
-  }
-
-  return "";
+function showLogin(){
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
 }
 
-function showDashboard() {
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
+function getYouTubeId(value){
+  value=value.trim();
+  if(/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
+
+  try{
+    const url=new URL(value);
+    if(url.hostname.includes("youtu.be")) return url.pathname.split("/")[1];
+    if(url.searchParams.get("v")) return url.searchParams.get("v");
+    const parts=url.pathname.split("/");
+    const i=parts.findIndex(x=>["embed","shorts","live"].includes(x));
+    if(i>=0) return parts[i+1];
+  }catch(e){}
+  return null;
 }
 
-function showLogin() {
-  dashboard.classList.add("hidden");
-  loginPanel.classList.remove("hidden");
-}
+async function checkOwner(){
+  const {data,error}=await db.auth.getSession();
 
-async function checkOwner() {
-  const { data, error } = await db.auth.getSession();
-
-  if (error || !data.session) {
+  if(error || !data.session){
     showLogin();
     return;
   }
 
-  if (data.session.user.id !== OWNER_ID) {
+  if(data.session.user.id!==OWNER_ID){
     await db.auth.signOut();
     showLogin();
-    showMessage(
-      "loginMessage",
-      "This account is not authorized to use the owner dashboard."
-    );
+    $("loginMessage").textContent="Access denied. Owner account only.";
     return;
   }
 
   showDashboard();
-  loadVideos();
+  await loadVideos();
+  await loadSubmissions();
 }
 
-document.getElementById("loginForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
+$("loginButton").onclick=async()=>{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  $("loginMessage").textContent="Signing in...";
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
 
-    const button = document.getElementById("loginButton");
-
-    button.disabled = true;
-    showMessage("loginMessage", "Checking your account...");
-
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    button.disabled = false;
-
-    if (error) {
-      showMessage("loginMessage", error.message);
-      return;
-    }
-
-    if (data.user.id !== OWNER_ID) {
-      await db.auth.signOut();
-
-      showMessage(
-        "loginMessage",
-        "Access denied. This is not the authorized owner account."
-      );
-
-      return;
-    }
-
-    showMessage("loginMessage", "Login successful.");
-
-    showDashboard();
-    loadVideos();
-  }
-);
-
-document.getElementById("logoutButton").addEventListener(
-  "click",
-  async function() {
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      showMessage("manageMessage", error.message);
-      return;
-    }
-
-    showLogin();
-    showMessage("loginMessage", "You have logged out.");
-  }
-);
-
-document.getElementById("videoForm").addEventListener(
-  "submit",
-  async function(event) {
-    event.preventDefault();
-
-    const button = document.getElementById("addButton");
-
-    const title = document.getElementById("videoTitle").value.trim();
-    const description = document.getElementById("videoDescription").value.trim();
-    const creator = document.getElementById("videoCreator").value.trim();
-    const category = document.getElementById("videoCategory").value;
-    const youtubeInput = document.getElementById("youtubeLink").value.trim();
-
-    const youtubeId = getYouTubeId(youtubeInput);
-
-    if (!youtubeId) {
-      showMessage(
-        "addMessage",
-        "Please enter a valid YouTube video link or 11-character video ID."
-      );
-      return;
-    }
-
-    button.disabled = true;
-    showMessage("addMessage", "Adding your video...");
-
-    const { data: userData, error: userError } =
-      await db.auth.getUser();
-
-    if (
-      userError ||
-      !userData.user ||
-      userData.user.id !== OWNER_ID
-    ) {
-      button.disabled = false;
-      showMessage("addMessage", "Owner verification failed. Please log in again.");
-      showLogin();
-      return;
-    }
-
-    const { error } = await db
-      .from("videos")
-      .insert([{
-        title: title,
-        description: description,
-        creator: creator,
-        category: category,
-        youtube_video_id: youtubeId
-      }]);
-
-    button.disabled = false;
-
-    if (error) {
-      showMessage("addMessage", error.message);
-      return;
-    }
-
-    showMessage("addMessage", "Video added successfully!");
-
-    document.getElementById("videoForm").reset();
-    document.getElementById("videoCreator").value = "Rise Journal";
-
-    loadVideos();
-  }
-);
-
-async function loadVideos() {
-  const list = document.getElementById("videoList");
-
-  list.textContent = "Loading videos...";
-
-  const { data, error } = await db
-    .from("videos")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Could not load videos: " + error.message;
+  if(error){
+    $("loginMessage").textContent=error.message;
     return;
   }
 
-  list.replaceChildren();
-
-  if (!data || data.length === 0) {
-    list.textContent = "No videos have been added yet.";
+  if(data.user.id!==OWNER_ID){
+    await db.auth.signOut();
+    $("loginMessage").textContent="Access denied. Owner account only.";
     return;
   }
 
-  data.forEach(function(video) {
-    const item = document.createElement("div");
-    item.className = "video-item";
+  $("loginMessage").textContent="";
+  showDashboard();
+  await loadVideos();
+  await loadSubmissions();
+};
 
-    const title = document.createElement("h3");
-    title.textContent = video.title;
+$("logoutButton").onclick=async()=>{
+  await db.auth.signOut();
+  showLogin();
+};
 
-    const creator = document.createElement("p");
-    creator.className = "muted";
-    creator.textContent =
-      "Creator: " + (video.creator || "Unknown");
+async function loadVideos(){
+  const list=$("videosList");
+  list.textContent="Loading videos...";
 
-    const category = document.createElement("p");
-    category.className = "muted";
-    category.textContent =
-      "Category: " + (video.category || "Other");
+  const {data,error}=await db.from("videos")
+    .select("*").order("created_at",{ascending:false});
 
-    const editButton = document.createElement("button");
-    editButton.textContent = "Edit";
-    editButton.className = "secondary";
+  if(error){
+    list.textContent="Could not load videos: "+error.message;
+    return;
+  }
 
-    editButton.addEventListener("click", function() {
-      editVideo(video);
-    });
+  list.innerHTML="";
 
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete";
-    deleteButton.className = "delete";
+  if(!data || !data.length){
+    list.textContent="No videos have been added yet.";
+    return;
+  }
 
-    deleteButton.addEventListener("click", function() {
-      deleteVideo(video.id, video.title);
-    });
+  data.forEach(video=>{
+    const item=document.createElement("div");
+    item.className="item";
 
-    item.append(title, creator, category, editButton, deleteButton);
+    const heading=document.createElement("strong");
+    heading.textContent=video.title;
+
+    const details=document.createElement("p");
+    details.className="small";
+    details.textContent=video.creator+" • "+video.category;
+
+    const link=document.createElement("a");
+    link.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.youtube_video_id);
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="Open on YouTube";
+
+    const edit=document.createElement("button");
+    edit.textContent="Edit";
+    edit.onclick=()=>editVideo(video);
+
+    const remove=document.createElement("button");
+    remove.textContent="Delete";
+    remove.className="danger";
+    remove.onclick=()=>deleteVideo(video);
+
+    item.append(heading,details,link,document.createElement("br"),edit,remove);
     list.appendChild(item);
   });
 }
 
-async function editVideo(video) {
-  const newTitle = prompt("Enter the new video title:", video.title);
+async function addVideo(){
+  const title=$("title").value.trim();
+  const description=$("description").value.trim();
+  const creator=$("creator").value.trim();
+  const category=$("category").value;
+  const youtube_video_id=getYouTubeId($("youtubeLink").value);
+  const message=$("addMessage");
 
-  if (newTitle === null) return;
-
-  if (!newTitle.trim()) {
-    showMessage("manageMessage", "Video title cannot be empty.");
+  if(!title || !creator || !youtube_video_id){
+    message.textContent="Enter a title, creator and valid YouTube link.";
     return;
   }
 
-  const newDescription = prompt(
-    "Enter the new description:",
-    video.description || ""
-  );
-
-  if (newDescription === null) return;
-
-  const newCreator = prompt(
-    "Enter the creator name:",
-    video.creator || "Rise Journal"
-  );
-
-  if (newCreator === null) return;
-
-  const newCategory = prompt(
-    "Enter the category:",
-    video.category || "Motivation"
-  );
-
-  if (newCategory === null) return;
-
-  showMessage("manageMessage", "Updating video...");
-
-  const { error } = await db
-    .from("videos")
-    .update({
-      title: newTitle.trim(),
-      description: newDescription.trim(),
-      creator: newCreator.trim(),
-      category: newCategory.trim()
-    })
-    .eq("id", video.id);
-
-  if (error) {
-    showMessage("manageMessage", error.message);
+  const {data:auth}=await db.auth.getUser();
+  if(!auth.user || auth.user.id!==OWNER_ID){
+    message.textContent="Owner login required.";
     return;
   }
 
-  showMessage("manageMessage", "Video updated successfully.");
-  loadVideos();
+  message.textContent="Adding video...";
+
+  const {error}=await db.from("videos").insert([{
+    title,description,creator,category,youtube_video_id
+  }]);
+
+  if(error){
+    message.textContent=error.message;
+    return;
+  }
+
+  message.textContent="Video added successfully.";
+  $("title").value="";
+  $("description").value="";
+  $("creator").value="";
+  $("youtubeLink").value="";
+  await loadVideos();
 }
 
-async function deleteVideo(id, title) {
-  const confirmed = confirm(
-    'Are you sure you want to delete "' + title + '"?'
-  );
+$("addVideoButton").onclick=addVideo;
 
-  if (!confirmed) return;
+async function editVideo(video){
+  const title=prompt("Edit video title:",video.title);
+  if(title===null) return;
+  const description=prompt("Edit description:",video.description||"");
+  if(description===null) return;
+  const creator=prompt("Edit creator:",video.creator);
+  if(creator===null) return;
+  const category=prompt("Edit category:",video.category);
+  if(category===null) return;
 
-  showMessage("manageMessage", "Deleting video...");
+  const {error}=await db.from("videos")
+    .update({title,description,creator,category})
+    .eq("id",video.id);
 
-  const { error } = await db
-    .from("videos")
-    .delete()
-    .eq("id", id);
+  if(error){alert("Update failed: "+error.message);return;}
+  alert("Video updated.");
+  await loadVideos();
+}
 
-  if (error) {
-    showMessage("manageMessage", error.message);
+async function deleteVideo(video){
+  if(!confirm("Delete this video?")) return;
+
+  const {error}=await db.from("videos").delete().eq("id",video.id);
+  if(error){alert("Delete failed: "+error.message);return;}
+  await loadVideos();
+}
+
+async function loadSubmissions(){
+  const list=$("submissionsList");
+  const message=$("submissionMessage");
+
+  list.innerHTML="";
+  message.textContent="Loading submissions...";
+
+  const {data,error}=await db.from("video_submissions")
+    .select("*")
+    .eq("status","pending")
+    .order("submitted_at",{ascending:false});
+
+  if(error){
+    message.textContent="Database error: "+error.message;
     return;
   }
 
-  showMessage("manageMessage", "Video deleted successfully.");
-  loadVideos();
+  if(!data || data.length===0){
+    message.textContent="No pending submissions.";
+    return;
+  }
+
+  message.textContent=data.length+" pending submission(s) found.";
+
+  data.forEach(video=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    const heading=document.createElement("strong");
+    heading.textContent=video.title;
+
+    const details=document.createElement("p");
+    details.className="small";
+    details.textContent="Creator: "+video.creator+" | Category: "+video.category;
+
+    const description=document.createElement("p");
+    description.textContent=video.description||"No description provided.";
+
+    const link=document.createElement("a");
+    link.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.youtube_video_id);
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent="Review YouTube video";
+
+    const approve=document.createElement("button");
+    approve.textContent="Approve and Publish";
+    approve.onclick=()=>approveSubmission(video);
+
+    const reject=document.createElement("button");
+    reject.textContent="Reject";
+    reject.className="danger";
+    reject.onclick=()=>rejectSubmission(video);
+
+    item.append(heading,details,description,link,document.createElement("br"),approve,reject);
+    list.appendChild(item);
+  });
 }
+
+async function approveSubmission(video){
+  if(!confirm("Approve this video and publish it on WatchBridge?")) return;
+
+  const {data:existing,error:checkError}=await db.from("videos")
+    .select("id")
+    .eq("youtube_video_id",video.youtube_video_id)
+    .maybeSingle();
+
+  if(checkError){
+    alert("Could not check existing videos: "+checkError.message);
+    return;
+  }
+
+  if(!existing){
+    const {error:insertError}=await db.from("videos").insert([{
+      title:video.title,
+      description:video.description,
+      creator:video.creator,
+      category:video.category,
+      youtube_video_id:video.youtube_video_id
+    }]);
+
+    if(insertError){
+      alert("Could not publish video: "+insertError.message);
+      return;
+    }
+  }
+
+  const {error:updateError}=await db.from("video_submissions")
+    .update({status:"approved"}).eq("id",video.id);
+
+  if(updateError){
+    alert("Publishing may have succeeded, but status update failed: "+updateError.message);
+    return;
+  }
+
+  alert("Submission approved and published.");
+  await loadSubmissions();
+  await loadVideos();
+}
+
+async function rejectSubmission(video){
+  if(!confirm("Reject this submission?")) return;
+
+  const {error}=await db.from("video_submissions")
+    .update({status:"rejected"}).eq("id",video.id);
+
+  if(error){
+    alert("Could not reject submission: "+error.message);
+    return;
+  }
+
+  alert("Submission rejected.");
+  await loadSubmissions();
+}
+
+$("refreshVideos").onclick=loadVideos;
+$("refreshSubmissions").onclick=loadSubmissions;
 
 checkOwner();
-
 </script>
-
 </body>
-  </html>
-  
+</html>
