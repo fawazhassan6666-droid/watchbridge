@@ -1,162 +1,412 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14243b">
-<title>WatchBridge — Discover creators you want to watch</title>
+<meta name="theme-color" content="#0b1020">
+<title>WatchBridge</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--navy:#14243b;--blue:#285b91;--ink:#172235;--muted:#68778b;--bg:#f4f7fb;--line:#e3e9f1;--white:#fff;--green:#16794b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{font-weight:850;letter-spacing:.08em;font-size:20px}.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:.14em;color:#bdcce0}
-nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}
-nav button{background:transparent;color:#dce7f4}nav button.active,nav button:hover{background:#294766;color:#fff}
-main{max-width:1080px;margin:26px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#14243b,#285b91);color:white;padding:30px;border-radius:20px;margin-bottom:22px}
-.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0 12px;max-width:720px}.hero p{color:#d9e5f3;max-width:700px}
-.pill{display:inline-block;background:#dff5e9;color:#17623f;border-radius:30px;padding:4px 10px;font-size:12px;font-weight:750}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 16px #14243b08}
-.card h2,.card h3{margin:0 0 8px}.muted{color:var(--muted)}.stat{font-size:30px;font-weight:800}
-section{display:none}section.active{display:block}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
-label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #ccd6e2;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
-textarea{min-height:90px;resize:vertical}.form{max-width:680px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.creator{display:flex;flex-direction:column;gap:8px}.creator .category{font-size:12px;color:var(--blue);font-weight:750;text-transform:uppercase;letter-spacing:.06em}
-.creator a{align-self:flex-start}.notice{border-left:4px solid #d59b2b;background:#fff8e8;padding:12px 14px;border-radius:8px;color:#624a1c}
-footer{max-width:1080px;margin:30px auto;padding:20px 18px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
-.small{font-size:12px}.hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}
-button.secondary{background:#e8eef6;color:#21344d}.danger{background:#9b3434}
-@media(max-width:600px){.row{grid-template-columns:1fr}header{align-items:flex-start}.hero{padding:22px}.section-head{align-items:flex-start}}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#111c34}
+.logo{font-size:27px;font-weight:bold;color:#35c6ff}
+nav{display:flex;justify-content:space-around;padding:16px;background:#15223b}
+nav a{color:white;text-decoration:none}
+main{padding:20px;max-width:850px;margin:auto}
+.hero,.card{background:#17243b;padding:20px;border-radius:14px;margin:16px 0}
+.hero{background:linear-gradient(135deg,#123b62,#101a30)}
+p{color:#bdcbe0;line-height:1.6}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#182640;color:white;border:1px solid #30445f;border-radius:9px}
+button{background:#13a9eb;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;margin:5px 3px;cursor:pointer}
+.secondary{background:#30445f}
+.danger{background:#b83242}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.video-card{background:#17243b;border-radius:14px;overflow:hidden;margin:16px 0}
+.thumbnail{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.video-info{padding:16px}
+.video-category{color:#35c6ff;font-size:13px;font-weight:bold}
+.creator{color:#9eb3ce}
+#adminPanel{display:none}
+.message{color:#35c6ff;padding:10px}
+footer{text-align:center;padding:25px;color:#91a4bd}
 </style>
-
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#14243b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="./icon-192.png">
-
-<script>
-if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
-</script>
 </head>
+
 <body>
+
 <header>
-  <div class="brand">WATCHBRIDGE<small>DISCOVERY • CONNECTION • CREATOR GROWTH</small></div>
-  <nav aria-label="Main navigation">
-    <button class="active" data-tab="discover">Discover</button>
-    <button data-tab="dashboard">My dashboard</button>
-    <button data-tab="join">Add a creator</button>
-    <button data-tab="about">How it works</button>
-  </nav>
+<div class="logo">▶ WatchBridge</div>
+<p>Discover videos. Connect with creators.</p>
 </header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#discover">Discover</a>
+<a href="#creators">Creators</a>
+<a href="#owner">Owner</a>
+</nav>
+
 <main>
-  <section id="discover" class="active">
-    <div class="hero">
-      <span class="pill">A viewer-first discovery hub</span>
-      <h1>Find videos worth your time.</h1>
-      <p>Explore creators by topic, choose what genuinely interests you, and watch on the creator's official YouTube channel. No forced viewing, autoplay loops or watch-time exchanges.</p>
-      <div class="actions"><a class="btn" href="#creator-list" onclick="document.getElementById('creator-list').scrollIntoView()">Explore creators</a><button class="secondary" onclick="showTab('join')">Submit a channel</button></div>
-    </div>
-    <div class="section-head"><div><h2>Creator directory</h2><div class="muted">A small starter directory. Add your own channel in My dashboard.</div></div></div>
-    <div class="row" style="margin-bottom:14px">
-      <input id="search" placeholder="Search creators or topics…" aria-label="Search creators">
-      <select id="filter"><option value="">All topics</option><option>Motivation</option><option>Gaming</option><option>Travel</option><option>Education</option><option>Entertainment</option><option>Other</option></select>
-    </div>
-    <div id="creator-list" class="grid"></div>
-    <p id="empty" class="muted hidden">No creator listings match your search yet.</p>
-  </section>
 
-  <section id="dashboard">
-    <div class="section-head"><div><h2>Your channel dashboard</h2><p class="muted">Set up your listing and track clicks from this browser.</p></div><span class="pill">Personal workspace</span></div>
-    <div class="grid" style="margin-bottom:16px">
-      <div class="card"><div class="muted">Outbound YouTube clicks</div><div class="stat" id="clicks">0</div><div class="small muted">Tracked on this device only</div></div>
-      <div class="card"><div class="muted">Your channel listing</div><div class="stat" id="listing-status">Not set</div><div class="small muted">Publish your profile below</div></div>
-      <div class="card"><div class="muted">Qualifying watch hours</div><div class="stat">—</div><div class="small muted">Check YouTube Studio; not measurable here</div></div>
-    </div>
-    <div class="card form">
-      <h3>Register your channel</h3>
-      <form id="profile-form">
-        <label for="channelName">Channel name</label><input id="channelName" required maxlength="70" placeholder="e.g. Rise Journal">
-        <label for="channelUrl">YouTube channel URL</label><input id="channelUrl" required type="url" placeholder="https://www.youtube.com/@yourhandle">
-        <div class="row">
-          <div><label for="topic">Main topic</label><select id="topic"><option>Motivation</option><option>Gaming</option><option>Travel</option><option>Education</option><option>Entertainment</option><option>Other</option></select></div>
-          <div><label for="audience">Who is it for?</label><input id="audience" maxlength="100" placeholder="People interested in…"></div>
-        </div>
-        <label for="description">Short channel introduction</label><textarea id="description" maxlength="400" placeholder="Explain what viewers can expect."></textarea>
-        <label><input type="checkbox" id="consent" required style="width:auto"> I confirm I own or am authorised to submit this channel and the details are accurate.</label>
-        <button type="submit">Save my channel listing</button>
-      </form>
-      <p class="small muted">This prototype stores your listing in this browser. It does not publish it to a shared public database.</p>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h3>Watch-hour progress</h3>
-      <p class="muted">For the YouTube Partner Program's full advertising-revenue eligibility route, check the current requirement and your rolling 365-day public watch-hour total in YouTube Studio. WatchBridge cannot create or certify these hours.</p>
-      <a class="btn" target="_blank" rel="noopener" href="https://studio.youtube.com/">Open YouTube Studio</a>
-    </div>
-  </section>
+<section class="hero" id="home">
+<h1>Welcome to WatchBridge</h1>
+<p>Discover inspiring videos, explore creators and find content worth watching.</p>
+<button onclick="document.getElementById('discover').scrollIntoView()">Explore Videos</button>
+</section>
 
-  <section id="join">
-    <div class="section-head"><div><h2>Add a creator</h2><p class="muted">Suggest a channel for the directory on this device.</p></div></div>
-    <div class="card form">
-      <form id="creator-form">
-        <label for="newName">Creator or channel name</label><input id="newName" required maxlength="70">
-        <label for="newUrl">Official YouTube channel URL</label><input id="newUrl" required type="url" placeholder="https://www.youtube.com/@handle">
-        <label for="newTopic">Topic</label><select id="newTopic"><option>Motivation</option><option>Gaming</option><option>Travel</option><option>Education</option><option>Entertainment</option><option>Other</option></select>
-        <label for="newDesc">What will viewers find there?</label><textarea id="newDesc" maxlength="300" required></textarea>
-        <button type="submit">Add to this browser's directory</button>
-      </form>
-      <p class="small muted">A public multi-user directory requires a hosted database and moderation. This starter build does not pretend that local submissions are visible to everyone.</p>
-    </div>
-  </section>
+<section id="discover">
+<h2>Discover Videos</h2>
+<input id="search" placeholder="Search videos or creators..." oninput="loadVideos()">
 
-  <section id="about">
-    <div class="section-head"><div><h2>How WatchBridge works</h2><p class="muted">A discovery service, not a watch-hour generator.</p></div></div>
-    <div class="grid">
-      <div class="card"><h3>1. Discover</h3><p class="muted">People search for creators and subjects they already care about.</p></div>
-      <div class="card"><h3>2. Choose</h3><p class="muted">They decide whether a channel or video is relevant to them.</p></div>
-      <div class="card"><h3>3. Watch on YouTube</h3><p class="muted">The official YouTube page opens. Viewers control playback and can leave whenever they want.</p></div>
-      <div class="card"><h3>4. Measure honestly</h3><p class="muted">This site counts outbound clicks in the current browser. YouTube Studio reports actual eligible watch time.</p></div>
-    </div>
-    <div class="notice" style="margin-top:16px"><strong>Important:</strong> Do not use paid or incentivised watch-time schemes, autoplay, repeated self-playback, bots, or sub-for-sub/watch-for-watch arrangements. They can be invalid traffic and may jeopardise monetisation.</div>
-  </section>
+<div class="categories">
+<button onclick="setCategory('All')">All</button>
+<button onclick="setCategory('Motivation')">Motivation</button>
+<button onclick="setCategory('Education')">Education</button>
+<button onclick="setCategory('Entertainment')">Entertainment</button>
+<button onclick="setCategory('Technology')">Technology</button>
+</div>
+
+<div id="videoList">
+<p>Loading videos...</p>
+</div>
+</section>
+
+<section id="creators">
+<h2>Featured Creator</h2>
+<div class="card">
+<h3>Rise Journal</h3>
+<p>Zen wisdom, motivation and life lessons.</p>
+</div>
+</section>
+
+<section id="owner">
+<h2>Owner Login</h2>
+<div class="card" id="loginPanel">
+<p>Sign in with your registered owner account.</p>
+<input id="email" type="email" placeholder="Your account email">
+<input id="password" type="password" placeholder="Your password">
+<button onclick="login()">Sign In</button>
+<p id="loginMessage" class="message"></p>
+</div>
+
+<div class="card" id="adminPanel">
+<h2>WatchBridge Admin Dashboard</h2>
+<p>You are signed in as the owner.</p>
+
+<h3>Add a video</h3>
+<input id="videoTitle" placeholder="Video title">
+<textarea id="videoDescription" placeholder="Video description"></textarea>
+<input id="videoCreator" placeholder="Creator name">
+
+<select id="videoCategory">
+<option value="Motivation">Motivation</option>
+<option value="Education">Education</option>
+<option value="Entertainment">Entertainment</option>
+<option value="Technology">Technology</option>
+</select>
+
+<input id="youtubeId" placeholder="YouTube video ID">
+<button onclick="addVideo()">Add Video</button>
+<p id="adminMessage" class="message"></p>
+
+<h3>Manage videos</h3>
+<div id="manageVideos"></div>
+
+<button class="secondary" onclick="logout()">Sign Out</button>
+</div>
+</section>
+
 </main>
-<footer>WATCHBRIDGE starter release • Free static-site prototype • Data saved locally in this browser. Not affiliated with or endorsed by YouTube or Google.</footer>
+
+<footer>
+WatchBridge © 2026<br>
+Discover • Connect • Watch
+</footer>
+
 <script>
-const KEY='watchbridge_v1_data';
-const starter=[];
-let state={profile:null,creators:starter,clicks:0};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)state={...state,...saved};}catch(e){}
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));render();}
-function safeUrl(raw){try{const u=new URL(raw);return ['https:'].includes(u.protocol)&&/(youtube\.com|youtu\.be)$/.test(u.hostname.replace(/^www\./,''))?u.href:null}catch(e){return null}}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){
- const profile=state.profile;
- document.getElementById('clicks').textContent=state.clicks||0;
- document.getElementById('listing-status').textContent=profile?'Saved':'Not set';
- if(profile){
-  document.getElementById('channelName').value=profile.name||'';
-  document.getElementById('channelUrl').value=profile.url||'';
-  document.getElementById('topic').value=profile.topic||'Motivation';
-  document.getElementById('audience').value=profile.audience||'';
-  document.getElementById('description').value=profile.desc||'';
- }
- const q=(document.getElementById('search').value||'').toLowerCase(), f=document.getElementById('filter').value;
- const list=[...(profile?[profile]:[]),...state.creators].filter((x,i,a)=>a.findIndex(y=>y.url===x.url)===i).filter(x=>(!f||x.topic===f)&&(!q||(x.name+' '+x.topic+' '+x.desc).toLowerCase().includes(q)));
- document.getElementById('creator-list').innerHTML=list.map(x=>`<article class="card creator"><div class="category">${esc(x.topic)}</div><h3>${esc(x.name)}</h3><p class="muted">${esc(x.desc)}</p><a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener" data-outbound="1">Visit YouTube channel ↗</a></article>`).join('');
- document.getElementById('empty').classList.toggle('hidden',list.length>0);
+const SUPABASE_URL = "https://zcbjrbjebajgwtesbglq.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_4PJX19QO5ASARZzSZqK4-g_Sftr1zjK";
+
+const OWNER_ID = "6c3aae92-1df8-41d8-84d1-a3ae5d1e6c0e";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let selectedCategory = "All";
+let isOwner = false;
+
+function setCategory(category){
+selectedCategory = category;
+loadVideos();
 }
-function showTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);
-document.getElementById('profile-form').addEventListener('submit',e=>{
- e.preventDefault();const url=safeUrl(document.getElementById('channelUrl').value);if(!url){alert('Please enter a valid HTTPS YouTube channel URL.');return;}
- state.profile={name:document.getElementById('channelName').value.trim(),url,topic:document.getElementById('topic').value,audience:document.getElementById('audience').value.trim(),desc:document.getElementById('description').value.trim()};persist();alert('Your channel profile is saved in this browser.');
+
+async function loadVideos(){
+
+const list = document.getElementById("videoList");
+const search = document.getElementById("search").value.toLowerCase();
+
+list.innerHTML = "<p>Loading videos...</p>";
+
+const {data,error} = await db
+.from("videos")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+list.textContent = "Could not load videos: " + error.message;
+return;
+}
+
+list.innerHTML = "";
+
+const filtered = data.filter(video => {
+
+const matchesSearch =
+video.title.toLowerCase().includes(search) ||
+(video.description || "").toLowerCase().includes(search) ||
+video.creator.toLowerCase().includes(search);
+
+const matchesCategory =
+selectedCategory === "All" ||
+video.category === selectedCategory;
+
+return matchesSearch && matchesCategory;
 });
-document.getElementById('creator-form').addEventListener('submit',e=>{
- e.preventDefault();const url=safeUrl(document.getElementById('newUrl').value);if(!url){alert('Please enter a valid HTTPS YouTube channel URL.');return;}
- state.creators.push({name:document.getElementById('newName').value.trim(),url,topic:document.getElementById('newTopic').value,desc:document.getElementById('newDesc').value.trim()});persist();e.target.reset();showTab('discover');alert('Creator added to this browser only.');
+
+if(filtered.length === 0){
+list.textContent = "No videos found. Please check back later.";
+return;
+}
+
+filtered.forEach(video => {
+
+const card = document.createElement("div");
+card.className = "video-card";
+
+const image = document.createElement("img");
+image.className = "thumbnail";
+image.src = "https://img.youtube.com/vi/" +
+video.youtube_video_id + "/hqdefault.jpg";
+image.alt = video.title;
+
+const info = document.createElement("div");
+info.className = "video-info";
+
+const category = document.createElement("div");
+category.className = "video-category";
+category.textContent = video.category.toUpperCase();
+
+const title = document.createElement("h3");
+title.textContent = video.title;
+
+const description = document.createElement("p");
+description.textContent = video.description || "";
+
+const creator = document.createElement("p");
+creator.className = "creator";
+creator.textContent = "Creator: " + video.creator;
+
+const watch = document.createElement("button");
+watch.textContent = "Watch on YouTube";
+watch.onclick = () => {
+window.open(
+"https://www.youtube.com/watch?v=" + video.youtube_video_id,
+"_blank"
+);
+};
+
+info.append(category,title,description,creator,watch);
+card.append(image,info);
+list.append(card);
+
 });
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-outbound]');if(a){state.clicks=(state.clicks||0)+1;localStorage.setItem(KEY,JSON.stringify(state));document.getElementById('clicks').textContent=state.clicks;}});
-render();
+
+}
+
+async function login(){
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+const message = document.getElementById("loginMessage");
+message.textContent = "Signing in...";
+
+const {data,error} = await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error){
+message.textContent = "Login failed: " + error.message;
+return;
+}
+
+if(data.user.id !== OWNER_ID){
+await db.auth.signOut();
+message.textContent = "This account is not the WatchBridge owner.";
+return;
+}
+
+isOwner = true;
+showAdmin();
+message.textContent = "Owner login successful.";
+}
+
+function showAdmin(){
+
+document.getElementById("loginPanel").style.display = "none";
+document.getElementById("adminPanel").style.display = "block";
+
+loadManageVideos();
+}
+
+async function addVideo(){
+
+const title = document.getElementById("videoTitle").value.trim();
+const description = document.getElementById("videoDescription").value.trim();
+const creator = document.getElementById("videoCreator").value.trim();
+const category = document.getElementById("videoCategory").value;
+const videoId = document.getElementById("youtubeId").value.trim();
+
+const message = document.getElementById("adminMessage");
+
+if(!title || !creator || !videoId){
+message.textContent = "Please enter the title, creator and YouTube video ID.";
+return;
+}
+
+const {error} = await db.from("videos").insert({
+title:title,
+description:description,
+creator:creator,
+category:category,
+youtube_video_id:videoId
+});
+
+if(error){
+message.textContent = "Could not add video: " + error.message;
+return;
+}
+
+message.textContent = "Video added successfully!";
+
+document.getElementById("videoTitle").value = "";
+document.getElementById("videoDescription").value = "";
+document.getElementById("videoCreator").value = "";
+document.getElementById("youtubeId").value = "";
+
+loadVideos();
+loadManageVideos();
+}
+
+async function loadManageVideos(){
+
+if(!isOwner)return;
+
+const area = document.getElementById("manageVideos");
+const {data,error} = await db.from("videos").select("*").order("created_at");
+
+if(error){
+area.textContent = error.message;
+return;
+}
+
+area.innerHTML = "";
+
+data.forEach(video => {
+
+const item = document.createElement("div");
+item.className = "card";
+
+const title = document.createElement("h3");
+title.textContent = video.title;
+
+const edit = document.createElement("button");
+edit.textContent = "Edit";
+edit.onclick = () => editVideo(video);
+
+const remove = document.createElement("button");
+remove.textContent = "Delete";
+remove.className = "danger";
+remove.onclick = () => deleteVideo(video.id);
+
+item.append(title,edit,remove);
+area.append(item);
+
+});
+}
+
+async function editVideo(video){
+
+const title = prompt("New video title:",video.title);
+if(title === null || !title.trim())return;
+
+const {error} = await db.from("videos")
+.update({title:title.trim()})
+.eq("id",video.id);
+
+if(error){
+alert("Update failed: " + error.message);
+return;
+}
+
+alert("Video title updated.");
+loadVideos();
+loadManageVideos();
+}
+
+async function deleteVideo(id){
+
+if(!confirm("Are you sure you want to delete this video?"))return;
+
+const {error} = await db.from("videos").delete().eq("id",id);
+
+if(error){
+alert("Delete failed: " + error.message);
+return;
+}
+
+alert("Video deleted.");
+loadVideos();
+loadManageVideos();
+}
+
+async function logout(){
+
+await db.auth.signOut();
+isOwner = false;
+
+document.getElementById("adminPanel").style.display = "none";
+document.getElementById("loginPanel").style.display = "block";
+
+document.getElementById("password").value = "";
+document.getElementById("loginMessage").textContent = "You have signed out.";
+}
+
+async function checkSession(){
+
+const {data} = await db.auth.getSession();
+const user = data.session?.user;
+
+if(user && user.id === OWNER_ID){
+isOwner = true;
+showAdmin();
+}else if(user){
+await db.auth.signOut();
+}
+
+}
+
+checkSession();
+loadVideos();
+
 </script>
-</body></html>
+</body>
+  </html>
