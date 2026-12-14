@@ -1,297 +1,129 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="WatchBridge helps people discover interesting videos and creators from around the world.">
-<title>WatchBridge | Discover Videos</title>
+<title>WatchBridge</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #0b1020;
-  color: #ffffff;
-  line-height: 1.6;
-}
-
-header {
-  background: #111c34;
-  padding: 18px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #35c6ff;
-}
-
-nav {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-nav a:hover {
-  color: #35c6ff;
-}
-
-.hero {
-  padding: 65px 6%;
-  text-align: center;
-  background: linear-gradient(135deg, #111c34, #102b48);
-}
-
-.hero h1 {
-  font-size: clamp(30px, 6vw, 48px);
-  margin-bottom: 15px;
-}
-
-.hero h1 span {
-  color: #35c6ff;
-}
-
-.hero p {
-  max-width: 650px;
-  margin: auto;
-  color: #c5d2e5;
-}
-
-.search-area {
-  max-width: 650px;
-  margin: 28px auto 0;
-  display: flex;
-  gap: 10px;
-}
-
-.search-area input {
-  flex: 1;
-  min-width: 0;
-  padding: 15px;
-  border: 1px solid #344b69;
-  border-radius: 8px;
-  background: #0b1020;
-  color: white;
-  font-size: 15px;
-}
-
-.search-area button {
-  padding: 14px 20px;
-  border: none;
-  border-radius: 8px;
-  background: #35c6ff;
-  color: #071323;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.section {
-  padding: 40px 6%;
-}
-
-.section h2 {
-  font-size: 26px;
-  margin-bottom: 20px;
-}
-
-.categories {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 25px;
-}
-
-.category {
-  padding: 9px 17px;
-  border-radius: 25px;
-  border: 1px solid #344b69;
-  background: #111c34;
-  color: white;
-  cursor: pointer;
-}
-
-.category.active,
-.category:hover {
-  background: #35c6ff;
-  color: #071323;
-  border-color: #35c6ff;
-}
-
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 22px;
-}
-
-.video-card {
-  background: #111c34;
-  border: 1px solid #263b59;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.video-card img {
-  width: 100%;
-  display: block;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: #17243a;
-}
-
-.video-info {
-  padding: 16px;
-}
-
-.video-info h3 {
-  font-size: 17px;
-  margin-bottom: 8px;
-}
-
-.video-info p {
-  font-size: 13px;
-  color: #b9c7d9;
-  margin-bottom: 12px;
-}
-
-.creator-name {
-  color: #35c6ff !important;
-}
-
-.watch-button {
-  display: inline-block;
-  background: #35c6ff;
-  color: #071323;
-  padding: 10px 16px;
-  text-decoration: none;
-  font-weight: bold;
-  border-radius: 7px;
-  font-size: 14px;
-}
-
-.empty-message {
-  color: #bdc9d9;
-  padding: 20px 0;
-}
-
-.creator-card {
-  background: #111c34;
-  border: 1px solid #263b59;
-  border-radius: 12px;
-  padding: 22px;
-  max-width: 500px;
-}
-
-.creator-card h3 {
-  color: #35c6ff;
-  margin-bottom: 8px;
-}
-
-footer {
-  text-align: center;
-  padding: 28px 6%;
-  background: #111c34;
-  color: #aebed2;
-  font-size: 13px;
-  margin-top: 30px;
-}
-
-@media(max-width: 500px) {
-  header {
-    justify-content: center;
-  }
-
-  .search-area {
-    flex-direction: column;
-  }
-
-  .search-area button {
-    width: 100%;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#111c34}
+.logo{font-size:27px;font-weight:bold;color:#35c6ff}
+nav{display:flex;justify-content:space-around;padding:16px;background:#15223b}
+nav a{color:white;text-decoration:none}
+main{padding:20px;max-width:850px;margin:auto}
+.hero,.card{background:#17243b;padding:20px;border-radius:14px;margin:16px 0}
+.hero{background:linear-gradient(135deg,#123b62,#101a30)}
+p{color:#bdcbe0;line-height:1.6}
+input,select,textarea{width:100%;padding:13px;margin:8px 0;background:#182640;color:white;border:1px solid #30445f;border-radius:9px}
+button{background:#13a9eb;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;margin:5px 3px;cursor:pointer}
+.secondary{background:#30445f}
+.danger{background:#b83242}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.video-card{background:#17243b;border-radius:14px;overflow:hidden;margin:16px 0}
+.thumbnail{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.video-info{padding:16px}
+.video-category{color:#35c6ff;font-size:13px;font-weight:bold}
+.creator{color:#9eb3ce}
+#adminPanel{display:none}
+.message{color:#35c6ff;padding:10px}
+footer{text-align:center;padding:25px;color:#91a4bd}
 </style>
 </head>
 
 <body>
 
 <header>
-  <div class="logo">WatchBridge</div>
-
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#discover">Discover</a>
-    <a href="#creators">Creators</a>
-  </nav>
+<div class="logo">▶ WatchBridge</div>
+<p>Discover videos. Connect with creators.</p>
 </header>
 
+<nav>
+<a href="#home">Home</a>
+<a href="#discover">Discover</a>
+<a href="#creators">Creators</a>
+<a href="#owner">Owner</a>
+</nav>
+
+<main>
+
 <section class="hero" id="home">
-  <h1>Discover Videos.<br><span>Connect With Creators.</span></h1>
-
-  <p>
-    Explore interesting videos, discover new creators
-    and find content worth watching from around the world.
-  </p>
-
-  <div class="search-area">
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="Search videos or creators..."
-    >
-    <button onclick="searchVideos()">Search</button>
-  </div>
+<h1>Welcome to WatchBridge</h1>
+<p>Discover inspiring videos, explore creators and find content worth watching.</p>
+<button onclick="document.getElementById('discover').scrollIntoView()">Explore Videos</button>
 </section>
 
-<section class="section" id="discover">
-  <h2>Discover Videos</h2>
+<section id="discover">
+<h2>Discover Videos</h2>
+<input id="search" placeholder="Search videos or creators..." oninput="loadVideos()">
 
-  <div class="categories">
-    <button class="category active" onclick="filterCategory('All', this)">All</button>
-    <button class="category" onclick="filterCategory('Motivation', this)">Motivation</button>
-    <button class="category" onclick="filterCategory('Education', this)">Education</button>
-    <button class="category" onclick="filterCategory('Entertainment', this)">Entertainment</button>
-    <button class="category" onclick="filterCategory('Gaming', this)">Gaming</button>
-  </div>
+<div class="categories">
+<button onclick="setCategory('All')">All</button>
+<button onclick="setCategory('Motivation')">Motivation</button>
+<button onclick="setCategory('Education')">Education</button>
+<button onclick="setCategory('Entertainment')">Entertainment</button>
+<button onclick="setCategory('Technology')">Technology</button>
+</div>
 
-  <div id="videoGrid" class="video-grid">
-    <p class="empty-message">Loading videos...</p>
-  </div>
+<div id="videoList">
+<p>Loading videos...</p>
+</div>
 </section>
 
-<section class="section" id="creators">
-  <h2>Featured Creator</h2>
-
-  <div class="creator-card">
-    <h3>Rise Journal</h3>
-    <p>
-      Motivational videos, Zen teachings, inner peace,
-      discipline and personal growth.
-    </p>
-  </div>
+<section id="creators">
+<h2>Featured Creator</h2>
+<div class="card">
+<h3>Rise Journal</h3>
+<p>Zen wisdom, motivation and life lessons.</p>
+</div>
 </section>
+
+<section id="owner">
+<h2>Owner Login</h2>
+<div class="card" id="loginPanel">
+<p>Sign in with your registered owner account.</p>
+<input id="email" type="email" placeholder="Your account email">
+<input id="password" type="password" placeholder="Your password">
+<button onclick="login()">Sign In</button>
+<p id="loginMessage" class="message"></p>
+</div>
+
+<div class="card" id="adminPanel">
+<h2>WatchBridge Admin Dashboard</h2>
+<p>You are signed in as the owner.</p>
+
+<h3>Add a video</h3>
+<input id="videoTitle" placeholder="Video title">
+<textarea id="videoDescription" placeholder="Video description"></textarea>
+<input id="videoCreator" placeholder="Creator name">
+
+<select id="videoCategory">
+<option value="Motivation">Motivation</option>
+<option value="Education">Education</option>
+<option value="Entertainment">Entertainment</option>
+<option value="Technology">Technology</option>
+</select>
+
+<input id="youtubeId" placeholder="YouTube video ID">
+<button onclick="addVideo()">Add Video</button>
+<p id="adminMessage" class="message"></p>
+
+<h3>Manage videos</h3>
+<div id="manageVideos"></div>
+
+<button class="secondary" onclick="logout()">Sign Out</button>
+</div>
+</section>
+
+</main>
 
 <footer>
-  <p>© 2026 WatchBridge. Discover content. Support creators.</p>
-  <p>Videos remain hosted on their original platforms.</p>
+WatchBridge © 2026<br>
+Discover • Connect • Watch
 </footer>
 
 <script>
@@ -299,182 +131,396 @@ const SUPABASE_URL = "https://zcbjrbjebajgwtesbglq.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_4PJX19QO5ASARZzSZqK4-g_Sftr1zjK";
 
+const OWNER_ID = "6c3aae92-1df8-41d8-84d1-a3ae5d1e6c0e";
+
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL,
+SUPABASE_KEY
 );
 
-let allVideos = [];
 let selectedCategory = "All";
+let isOwner = false;
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    }[char];
-  });
+function setCategory(category){
+selectedCategory = category;
+loadVideos();
 }
 
-function getYouTubeId(value) {
-  const id = String(value || "").trim();
+async function loadVideos(){
 
-  if (/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-    return id;
-  }
+const list = document.getElementById("videoList");
+const search = document.getElementById("search").value.toLowerCase();
 
-  try {
-    const url = new URL(id);
+list.innerHTML = "<p>Loading videos...</p>";
 
-    if (url.hostname === "youtu.be") {
-      return url.pathname.slice(1);
-    }
+const {data,error} = await db
+.from("videos")
+.select("*")
+.order("created_at",{ascending:false});
 
-    if (
-      url.hostname.includes("youtube.com") ||
-      url.hostname.includes("youtube-nocookie.com")
-    ) {
-      if (url.pathname === "/watch") {
-        return url.searchParams.get("v") || "";
-      }
-
-      const match = url.pathname.match(
-        /^\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})/
-      );
-
-      return match ? match[1] : "";
-    }
-  } catch (error) {
-    return "";
-  }
-
-  return "";
+if(error){
+list.textContent = "Could not load videos: " + error.message;
+return;
 }
 
-function renderVideos(videos) {
-  const grid = document.getElementById("videoGrid");
+list.innerHTML = "";
 
-  if (!videos.length) {
-    grid.innerHTML =
-      '<p class="empty-message">No videos found. Try another search or category.</p>';
-    return;
-  }
+const filtered = data.filter(video => {
 
-  grid.innerHTML = videos.map(video => {
-    const videoId = getYouTubeId(video.youtube_video_id);
+const matchesSearch =
+video.title.toLowerCase().includes(search) ||
+(video.description || "").toLowerCase().includes(search) ||
+video.creator.toLowerCase().includes(search);
 
-    if (!videoId) {
-      return "";
-    }
+const matchesCategory =
+selectedCategory === "All" ||
+video.category === selectedCategory;
 
-    const title = escapeHTML(video.title);
-    const creator = escapeHTML(video.creator || "Creator");
-    const description = escapeHTML(video.description || "");
-    const category = escapeHTML(video.category || "General");
+return matchesSearch && matchesCategory;
+});
 
-    return `
-      <article class="video-card">
-        <img
-          src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg"
-          alt="${title}"
-          loading="lazy"
-        >
-
-        <div class="video-info">
-          <h3>${title}</h3>
-          <p>${description}</p>
-          <p class="creator-name">By ${creator}</p>
-          <p>Category: ${category}</p>
-
-          <a
-            class="watch-button"
-            href="https://www.youtube.com/watch?v=${videoId}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Watch on YouTube
-          </a>
-        </div>
-      </article>
-    `;
-  }).join("");
+if(filtered.length === 0){
+list.textContent = "No videos found. Please check back later.";
+return;
 }
 
-async function loadVideos() {
-  const grid = document.getElementById("videoGrid");
+filtered.forEach(video => {
 
-  grid.innerHTML =
-    '<p class="empty-message">Loading videos...</p>';
+const card = document.createElement("div");
+card.className = "video-card";
 
-  const { data, error } = await db
-    .from("videos")
-    .select("*")
-    .order("created_at", { ascending: false });
+const image = document.createElement("img");
+image.className = "thumbnail";
+image.src = "https://img.youtube.com/vi/" +
+video.youtube_video_id + "/hqdefault.jpg";
+image.alt = video.title;
 
-  if (error) {
-    console.error("Supabase error:", error);
+const info = document.createElement("div");
+info.className = "video-info";
 
-    grid.innerHTML =
-      '<p class="empty-message">Videos could not load. Please try again later.</p>';
+const category = document.createElement("div");
+category.className = "video-category";
+category.textContent = video.category.toUpperCase();
 
-    return;
-  }
+const title = document.createElement("h3");
+title.textContent = video.title;
 
-  allVideos = data || [];
+const description = document.createElement("p");
+description.textContent = video.description || "";
 
-  applyFilters();
+const creator = document.createElement("p");
+creator.className = "creator";
+creator.textContent = "Creator: " + video.creator;
+
+const watch = document.createElement("button");
+watch.textContent = "Watch on YouTube";
+watch.onclick = () => {
+window.open(
+"https://www.youtube.com/watch?v=" + video.youtube_video_id,
+"_blank"
+);
+};
+
+info.append(category,title,description,creator,watch);
+card.append(image,info);
+list.append(card);
+
+});
+
 }
 
-function applyFilters() {
-  const searchText = document
-    .getElementById("searchInput")
-    .value
-    .toLowerCase()
-    .trim();
+async function login(){
 
-  const filtered = allVideos.filter(video => {
-    const matchesCategory =
-      selectedCategory === "All" ||
-      String(video.category || "").toLowerCase() ===
-      selectedCategory.toLowerCase();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
 
-    const matchesSearch =
-      String(video.title || "").toLowerCase().includes(searchText) ||
-      String(video.creator || "").toLowerCase().includes(searchText) ||
-      String(video.description || "").toLowerCase().includes(searchText);
+const message = document.getElementById("loginMessage");
+message.textContent = "Signing in...";
 
-    return matchesCategory && matchesSearch;
-  });
+const {data,error} = await db.auth.signInWithPassword({
+email:email,
+password:password
+});
 
-  renderVideos(filtered);
+if(error){
+message.textContent = "Login failed: " + error.message;
+return;
 }
 
-function searchVideos() {
-  applyFilters();
+if(data.user.id !== OWNER_ID){
+await db.auth.signOut();
+message.textContent = "This account is not the WatchBridge owner.";
+return;
 }
 
-function filterCategory(category, button) {
-  selectedCategory = category;
-
-  document.querySelectorAll(".category").forEach(item => {
-    item.classList.remove("active");
-  });
-
-  button.classList.add("active");
-
-  applyFilters();
+isOwner = true;
+showAdmin();
+message.textContent = "Owner login successful.";
 }
 
-document
-  .getElementById("searchInput")
-  .addEventListener("input", applyFilters);
+function showAdmin(){
+
+document.getElementById("loginPanel").style.display = "none";
+document.getElementById("adminPanel").style.display = "block";
+
+loadManageVideos();
+}
+
+async function addVideo(){
+
+const title = document.getElementById("videoTitle").value.trim();
+const description = document.getElementById("videoDescription").value.trim();
+const creator = document.getElementById("videoCreator").value.trim();
+const category = document.getElementById("videoCategory").value;
+const videoId = document.getElementById("youtubeId").value.trim();
+
+const message = document.getElementById("adminMessage");
+
+if(!title || !creator || !videoId){
+message.textContent = "Please enter the title, creator and YouTube video ID.";
+return;
+}
+
+const {error} = await db.from("videos").insert({
+title:title,
+description:description,
+creator:creator,
+category:category,
+youtube_video_id:videoId
+});
+
+if(error){
+message.textContent = "Could not add video: " + error.message;
+return;
+}
+
+message.textContent = "Video added successfully!";
+
+document.getElementById("videoTitle").value = "";
+document.getElementById("videoDescription").value = "";
+document.getElementById("videoCreator").value = "";
+document.getElementById("youtubeId").value = "";
 
 loadVideos();
+loadManageVideos();
+}
+
+async function loadManageVideos(){
+
+if(!isOwner)return;
+
+const area = document.getElementById("manageVideos");
+const {data,error} = await db.from("videos").select("*").order("created_at");
+
+if(error){
+area.textContent = error.message;
+return;
+}
+
+area.innerHTML = "";
+
+data.forEach(video => {
+
+const item = document.createElement("div");
+item.className = "card";
+
+const title = document.createElement("h3");
+title.textContent = video.title;
+
+const edit = document.createElement("button");
+edit.textContent = "Edit";
+edit.onclick = () => editVideo(video);
+
+const remove = document.createElement("button");
+remove.textContent = "Delete";
+remove.className = "danger";
+remove.onclick = () => deleteVideo(video.id);
+
+item.append(title,edit,remove);
+area.append(item);
+
+});
+}
+
+async function editVideo(video){
+
+const title = prompt("New video title:",video.title);
+if(title === null || !title.trim())return;
+
+const {error} = await db.from("videos")
+.update({title:title.trim()})
+.eq("id",video.id);
+
+if(error){
+alert("Update failed: " + error.message);
+return;
+}
+
+alert("Video title updated.");
+loadVideos();
+loadManageVideos();
+}
+
+async function deleteVideo(id){
+
+if(!confirm("Are you sure you want to delete this video?"))return;
+
+const {error} = await db.from("videos").delete().eq("id",id);
+
+if(error){
+alert("Delete failed: " + error.message);
+return;
+}
+
+alert("Video deleted.");
+loadVideos();
+loadManageVideos();
+}
+
+async function logout(){
+
+await db.auth.signOut();
+isOwner = false;
+
+document.getElementById("adminPanel").style.display = "none";
+document.getElementById("loginPanel").style.display = "block";
+
+document.getElementById("password").value = "";
+document.getElementById("loginMessage").textContent = "You have signed out.";
+}
+
+async function checkSession(){
+
+const {data} = await db.auth.getSession();
+const user = data.session?.user;
+
+if(user && user.id === OWNER_ID){
+isOwner = true;
+showAdmin();
+}else if(user){
+await db.auth.signOut();
+}
+
+}
+
+checkSession();
+loadVideos();
+
 </script>
+  
+<!-- WATCHBRIDGE CREATOR VIDEO SUBMISSION -->
+<section id="creator-submit" style="max-width:800px;margin:35px auto;padding:22px;background:#141e33;border:1px solid #263954;border-radius:14px;color:#eef4ff;font-family:Arial,sans-serif;">
+  <h2 style="color:#35d6e8;">Submit Your Video</h2>
+  <p>Share your YouTube video with the WatchBridge community. Every submission is reviewed before publication.</p>
+
+  <form id="wbSubmissionForm">
+    <input id="wbCreator" required maxlength="100" placeholder="Your creator name" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+    
+    <input id="wbTitle" required maxlength="200" placeholder="Video title" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+    
+    <textarea id="wbDescription" placeholder="Tell viewers about your video" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;"></textarea>
+
+    <select id="wbCategory" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+      <option value="Motivation">Motivation</option>
+      <option value="Education">Education</option>
+      <option value="Entertainment">Entertainment</option>
+      <option value="Gaming">Gaming</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input id="wbYoutubeLink" required placeholder="Paste your YouTube video link" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <button id="wbSubmitButton" type="submit" style="padding:13px 20px;background:#20bfd3;color:#06121d;border:0;border-radius:7px;font-weight:bold;">
+      Submit Video
+    </button>
+
+    <p id="wbSubmitMessage" role="status" style="margin-top:12px;"></p>
+  </form>
+</section>
+
+<script>
+(function(){
+  const wbUrl = "https://zcbjrbjebajgwtesbglq.supabase.co";
+  const wbKey = "sb_publishable_4PJX19QO5ASARZzSZqK4-g_Sftr1zjK";
+
+  const wbDb = window.supabase.createClient(wbUrl, wbKey);
+
+  const wbForm = document.getElementById("wbSubmissionForm");
+  const wbMessage = document.getElementById("wbSubmitMessage");
+  const wbButton = document.getElementById("wbSubmitButton");
+
+  function getWbVideoId(value){
+    value = value.trim();
+
+    if(/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
+
+    try{
+      const url = new URL(value);
+
+      if(url.hostname === "youtu.be"){
+        return url.pathname.split("/")[1] || null;
+      }
+
+      if(url.hostname.endsWith("youtube.com")){
+        if(url.searchParams.get("v")){
+          return url.searchParams.get("v");
+        }
+
+        const parts = url.pathname.split("/");
+        const index = parts.findIndex(part =>
+          ["embed","shorts","live"].includes(part)
+        );
+
+        if(index !== -1) return parts[index + 1];
+      }
+    }catch(error){}
+
+    return null;
+  }
+
+  wbForm.addEventListener("submit",async function(event){
+    event.preventDefault();
+
+    const creator = document.getElementById("wbCreator").value.trim();
+    const title = document.getElementById("wbTitle").value.trim();
+    const description = document.getElementById("wbDescription").value.trim();
+    const category = document.getElementById("wbCategory").value;
+    const youtube_video_id = getWbVideoId(
+      document.getElementById("wbYoutubeLink").value
+    );
+
+    if(!youtube_video_id){
+      wbMessage.textContent = "Please enter a valid YouTube video link.";
+      return;
+    }
+
+    wbButton.disabled = true;
+    wbMessage.textContent = "Submitting your video...";
+
+    const {error} = await wbDb
+      .from("video_submissions")
+      .insert([{
+        title,
+        description,
+        creator,
+        category,
+        youtube_video_id,
+        status:"pending"
+      }]);
+
+    wbButton.disabled = false;
+
+    if(error){
+      wbMessage.textContent = "Submission failed: " + error.message;
+      return;
+    }
+
+    wbMessage.textContent = "Thank you! Your video has been submitted for review.";
+    wbForm.reset();
+  });
+})();
+</script>
+<!-- END WATCHBRIDGE CREATOR VIDEO SUBMISSION -->
 
 </body>
   </html>
-  
