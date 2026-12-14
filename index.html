@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -521,6 +522,60 @@ loadVideos();
 })();
 </script>
 <!-- END WATCHBRIDGE CREATOR VIDEO SUBMISSION -->
+<section class="panel">
+  <h2>Discover Creators</h2>
+  <p class="small">Explore creators and their YouTube channels.</p>
+  <div id="publicCreators"></div>
+</section>
 
+<script>
+async function loadPublicCreators() {
+  const container = document.getElementById("publicCreators");
+  container.innerHTML = "Loading creators...";
+
+  const { data, error } = await db
+    .from("creators")
+    .select("name,bio,channel_url")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load creators.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "No creators available yet.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  data.forEach(creator => {
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const name = document.createElement("h3");
+    name.textContent = creator.name;
+
+    const bio = document.createElement("p");
+    bio.textContent = creator.bio || "";
+
+    card.append(name, bio);
+
+    if (creator.channel_url) {
+      const link = document.createElement("a");
+      link.href = creator.channel_url;
+      link.textContent = "Visit YouTube Channel";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+loadPublicCreators();
+</script>
 </body>
-  </html>
+      </html>
