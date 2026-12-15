@@ -529,7 +529,86 @@ loadVideos();
 </section>
 
 <script>
-async function loadPublicCreators() {
+  async function loadPublicCreators() {
+  const container = document.getElementById("publicCreators");
+  container.innerHTML = "Loading creators...";
+
+  const { data: creators, error } = await db
+    .from("creators")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Unable to load creators.";
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!creators || creators.length === 0) {
+    container.textContent = "No creators available yet.";
+    return;
+  }
+
+  for (const creator of creators) {
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const name = document.createElement("h3");
+    name.textContent = creator.name;
+
+    const bio = document.createElement("p");
+    bio.textContent = creator.bio || "";
+
+    card.append(name, bio);
+
+    if (creator.channel_url) {
+      const link = document.createElement("a");
+      link.href = creator.channel_url;
+      link.textContent = "Visit YouTube Channel";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+    }
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Published Videos";
+    card.appendChild(heading);
+
+    const { data: videos, error: videoError } = await db
+      .from("videos")
+      .select("title,youtube_video_id,description")
+      .eq("creator", creator.name);
+
+    const videoList = document.createElement("div");
+
+    if (videoError) {
+      videoList.textContent = "Unable to load videos.";
+    } else if (!videos || videos.length === 0) {
+      videoList.textContent = "No published videos yet.";
+    } else {
+      videos.forEach(video => {
+        const videoItem = document.createElement("div");
+
+        const title = document.createElement("p");
+        title.textContent = video.title;
+
+        const watch = document.createElement("a");
+        watch.href = "https://www.youtube.com/watch?v=" +
+          encodeURIComponent(video.youtube_video_id);
+        watch.textContent = "Watch on YouTube";
+        watch.target = "_blank";
+        watch.rel = "noopener noreferrer";
+
+        videoItem.append(title, watch);
+        videoList.appendChild(videoItem);
+      });
+    }
+
+    card.appendChild(videoList);
+    container.appendChild(card);
+  }
+  }
   const container = document.getElementById("publicCreators");
   container.innerHTML = "Loading creators...";
 
@@ -578,4 +657,4 @@ async function loadPublicCreators() {
 loadPublicCreators();
 </script>
 </body>
-      </html>
+  </html>
